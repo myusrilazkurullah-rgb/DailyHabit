@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Daily Habit" />
+  <meta name="theme-color" content="#060912" />
+  <title>Daily Habit — iOS 2026 Liquid Glass</title>
+
+  <!-- Static iPhone Home Screen Icons & PWA Manifest -->
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Luminous Liquid Glass Ambient Orbs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="liquid-orb liquid-orb-1"></div>
+    <div class="liquid-orb liquid-orb-2"></div>
+    <div class="liquid-orb liquid-orb-3"></div>
+    <div class="liquid-orb liquid-orb-4"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-box" class="fixed top-3 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-[360px] flex flex-col items-center gap-2 pointer-events-none" style="margin-top: env(safe-area-inset-top, 10px);"></div>
+
+  <!-- App Container (Optimized for iPhone 13 390px) -->
+  <div class="relative z-10 max-w-[430px] mx-auto px-4 safe-top main-scroll-pad overflow-x-hidden">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-2 mb-4">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl liquid-glass-chip overflow-hidden shrink-0 shadow-lg shadow-emerald-500/15">
+          <img src="icons/apple-touch-icon.png" alt="Ikon Daily Habit" class="w-full h-full object-cover" />
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-[19px] font-bold tracking-tight text-white truncate">Daily Habit</h1>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/25 shrink-0">2026</span>
+          </div>
+          <p id="headerDateLabel" class="text-[12px] text-slate-300/80 truncate">Rabu, 16 Des 2026</p>
+        </div>
+      </div>
+
+      <!-- Streak Badge -->
+      <div class="liquid-glass-chip px-3 py-1.5 rounded-full flex items-center gap-1.5 shrink-0">
+        <span class="text-sm">🔥</span>
+        <span id="streakBadge" class="text-[12px] font-semibold text-amber-300 tabular-nums">1 Hari</span>
+      </div>
+    </header>
+
+    <!-- Date Selector Bar -->
+    <div class="liquid-glass rounded-2xl p-1.5 mb-4 flex items-center justify-between gap-1">
+      <button onclick="shiftDate(-1)" class="ios-press px-3 py-1.5 rounded-xl text-[12px] font-medium text-slate-200 hover:bg-white/10">Kemarin</button>
+      <button onclick="goToday()" id="btnToday" class="ios-press px-3.5 py-1.5 rounded-xl text-[12px] font-semibold bg-white/20 text-white border border-white/25 shadow-sm">Hari Ini</button>
+      <button onclick="shiftDate(1)" class="ios-press px-3 py-1.5 rounded-xl text-[12px] font-medium text-slate-200 hover:bg-white/10">Besok</button>
+      <label class="relative px-2.5 py-1.5 rounded-xl text-[12px] font-medium text-sky-200 bg-sky-500/15 border border-sky-400/25 flex items-center gap-1 cursor-pointer ios-press">
+        <span>📅</span>
+        <span id="shortDateLabel" class="tabular-nums">16 Des</span>
+        <input type="date" id="datePickerInput" onchange="pickDate(this.value)" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" />
+      </label>
+    </div>
+
+    <!-- ==================== 3D LIQUID GLASS TAB STAGE ==================== -->
+    <div id="tab-stage" class="tab-stage">
+
+    <!-- ==================== TAB 1: IBADAH & HARIAN ==================== -->
+    <section id="tab-ibadah" class="tab-section space-y-4">
+      <!-- Hero Card -->
+      <div class="liquid-glass rounded-3xl p-4 flex items-center justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <span class="text-[11px] font-semibold tracking-wider uppercase text-emerald-300 flex items-center gap-1">
+            <span>🌙</span> Ibadah &amp; Rutinitas
+          </span>
+          <h2 class="text-[17px] font-bold text-white mt-1 leading-snug">Jaga Sholat &amp; Ketenangan Hati</h2>
+          <p id="ibadahProgressText" class="text-[12px] text-slate-300/80 mt-1 tabular-nums">0 dari 6 selesai</p>
+          <div class="w-full h-1.5 bg-white/15 rounded-full mt-2.5 overflow-hidden">
+            <div id="ibadahProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-300 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="w-16 h-16 rounded-full border-4 border-emerald-400/30 flex items-center justify-center shrink-0 bg-emerald-500/15">
+          <span id="ibadahPercent" class="text-[15px] font-bold text-emerald-200 tabular-nums">0%</span>
+        </div>
+      </div>
+
+      <!-- Add Custom Habit -->
+      <div class="flex items-center justify-between">
+        <h3 class="text-[14px] font-semibold text-slate-100">Checklist Sholat &amp; Harian</h3>
+        <button onclick="toggleForm('ibadahForm')" class="ios-press px-3 py-1.5 rounded-full text-[12px] font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">+ Tambah</button>
+      </div>
+
+      <form id="ibadahForm" onsubmit="addTask(event, 'ibadah')" class="hidden liquid-glass rounded-2xl p-3 space-y-2.5">
+        <input type="text" id="ibadahTitleInput" placeholder="Nama ibadah / kebiasaan (misal: Dhuha)" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/45 border border-white/15 text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400" />
+        <input type="text" id="ibadahNoteInput" placeholder="Catatan / waktu (opsional)" class="w-full px-3.5 py-2 rounded-xl bg-slate-950/45 border border-white/15 text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400" />
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="toggleForm('ibadahForm')" class="px-3 py-1.5 rounded-xl text-[12px] text-slate-300">Batal</button>
+          <button type="submit" class="ios-press px-4 py-1.5 rounded-xl text-[12px] font-semibold bg-emerald-400 text-slate-950">Simpan</button>
+        </div>
+      </form>
+
+      <div id="ibadahList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== TAB 2: GYM & FOTO PROGRESS ==================== -->
+    <section id="tab-gym" class="tab-section hidden space-y-4">
+      <div class="liquid-glass rounded-3xl p-4 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span class="text-[11px] font-semibold tracking-wider uppercase text-amber-300 flex items-center gap-1">
+            <span>🏋️</span> Gym &amp; Physique Progress
+          </span>
+          <h2 class="text-[17px] font-bold text-white mt-1 leading-snug">Konsisten Latihan &amp; Dokumentasi</h2>
+          <p id="gymProgressText" class="text-[12px] text-slate-300/80 mt-1 tabular-nums">0 dari 4 latihan selesai</p>
+        </div>
+        <div class="w-16 h-16 rounded-full border-4 border-amber-400/30 flex items-center justify-center shrink-0 bg-amber-500/15">
+          <span id="gymPercent" class="text-[15px] font-bold text-amber-200 tabular-nums">0%</span>
+        </div>
+      </div>
+
+      <!-- Gym Photo Gallery Strip -->
+      <div class="liquid-glass rounded-3xl p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <div>
+            <h3 class="text-[13px] font-semibold text-white">Galeri Foto Progress</h3>
+            <p class="text-[11px] text-slate-300/75">Otomatis dikompresi agar hemat memori iPhone</p>
+          </div>
+          <span id="photoCountBadge" class="text-[11px] px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/25 tabular-nums">0 Foto</span>
+        </div>
+        <div id="gymGalleryStrip" class="flex gap-2.5 overflow-x-auto no-scrollbar py-1">
+          <p class="text-[12px] text-slate-400 italic">Belum ada foto latihan yang diunggah.</p>
+        </div>
+      </div>
+
+      <!-- Gym Checklist -->
+      <div class="flex items-center justify-between">
+        <h3 class="text-[14px] font-semibold text-slate-100">Program Latihan Hari Ini</h3>
+        <button onclick="toggleForm('gymForm')" class="ios-press px-3 py-1.5 rounded-full text-[12px] font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/35">+ Latihan</button>
+      </div>
+
+      <form id="gymForm" onsubmit="addTask(event, 'gym')" class="hidden liquid-glass rounded-2xl p-3 space-y-2.5">
+        <input type="text" id="gymTitleInput" placeholder="Nama latihan (misal: Upper Body / Leg Day)" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/45 border border-white/15 text-white placeholder-slate-400 focus:outline-none focus:border-amber-400" />
+        <input type="text" id="gymNoteInput" placeholder="Target set/beban (misal: 4 set x 10 reps)" class="w-full px-3.5 py-2 rounded-xl bg-slate-950/45 border border-white/15 text-white placeholder-slate-400 focus:outline-none focus:border-amber-400" />
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="toggleForm('gymForm')" class="px-3 py-1.5 rounded-xl text-[12px] text-slate-300">Batal</button>
+          <button type="submit" class="ios-press px-4 py-1.5 rounded-xl text-[12px] font-semibold bg-amber-400 text-slate-950">Simpan</button>
+        </div>
+      </form>
+
+      <div id="gymList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== TAB 3: NUTRISI (KALORI & PROTEIN) ==================== -->
+    <section id="tab-nutrisi" class="tab-section hidden space-y-4">
+      <div class="liquid-glass rounded-3xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-semibold tracking-wider uppercase text-sky-300">🥗 Asupan Harian</span>
+            <h2 class="text-[17px] font-bold text-white mt-0.5">Kalori &amp; Protein Tracker</h2>
+          </div>
+          <button onclick="toggleForm('targetForm')" class="ios-press px-3 py-1.5 rounded-full text-[11px] font-semibold liquid-glass-chip text-slate-100">Atur Target</button>
+        </div>
+
+        <form id="targetForm" onsubmit="saveNutritionTargets(event)" class="hidden bg-slate-950/60 rounded-2xl p-3 border border-white/15 space-y-2.5">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] text-slate-300">Target Kalori (kcal)</label>
+              <input type="number" id="targetCalInput" value="2300" inputmode="decimal" required class="w-full mt-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white tabular-nums" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-300">Target Protein (g)</label>
+              <input type="number" id="targetProInput" value="120" inputmode="decimal" required class="w-full mt-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white tabular-nums" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="toggleForm('targetForm')" class="px-3 py-1 text-[12px] text-slate-300">Tutup</button>
+            <button type="submit" class="ios-press px-3.5 py-1.5 rounded-xl text-[12px] font-semibold bg-sky-400 text-slate-950">Simpan Target</button>
+          </div>
+        </form>
+
+        <!-- Dual Macro Bars -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="liquid-glass-chip rounded-2xl p-3">
+            <div class="flex items-center justify-between text-[11px] text-slate-300">
+              <span>Kalori</span>
+              <span id="calPercentLabel" class="text-sky-300 font-semibold tabular-nums">0%</span>
+            </div>
+            <p class="text-[16px] font-bold text-white mt-1 tabular-nums">
+              <span id="totalCalText">0</span> <span class="text-[11px] font-normal text-slate-300/75">/ <span id="goalCalText">2300</span></span>
+            </p>
+            <div class="w-full h-1.5 bg-white/15 rounded-full mt-2 overflow-hidden">
+              <div id="calBar" class="h-full bg-sky-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="liquid-glass-chip rounded-2xl p-3">
+            <div class="flex items-center justify-between text-[11px] text-slate-300">
+              <span>Protein</span>
+              <span id="proPercentLabel" class="text-emerald-300 font-semibold tabular-nums">0%</span>
+            </div>
+            <p class="text-[16px] font-bold text-white mt-1 tabular-nums">
+              <span id="totalProText">0</span>g <span class="text-[11px] font-normal text-slate-300/75">/ <span id="goalProText">120</span>g</span>
+            </p>
+            <div class="w-full h-1.5 bg-white/15 rounded-full mt-2 overflow-hidden">
+              <div id="proBar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Presets -->
+      <div>
+        <h3 class="text-[13px] font-semibold text-slate-200 mb-2">Tambah Cepat (1-Tap)</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="quickAddMeal('Dada Ayam 150g', 248, 46)" class="ios-press liquid-glass p-2.5 rounded-2xl text-left">
+            <p class="text-[12px] font-semibold text-white truncate">🍗 Dada Ayam 150g</p>
+            <p class="text-[11px] text-slate-300/80 tabular-nums">248 kcal • 46g Pro</p>
+          </button>
+          <button onclick="quickAddMeal('Telur Rebus (2 Butir)', 155, 13)" class="ios-press liquid-glass p-2.5 rounded-2xl text-left">
+            <p class="text-[12px] font-semibold text-white truncate">🥚 Telur Rebus 2x</p>
+            <p class="text-[11px] text-slate-300/80 tabular-nums">155 kcal • 13g Pro</p>
+          </button>
+          <button onclick="quickAddMeal('Whey Isolate 1 Scoop', 120, 27)" class="ios-press liquid-glass p-2.5 rounded-2xl text-left">
+            <p class="text-[12px] font-semibold text-white truncate">🥤 Whey Isolate 1x</p>
+            <p class="text-[11px] text-slate-300/80 tabular-nums">120 kcal • 27g Pro</p>
+          </button>
+          <button onclick="quickAddMeal('Nasi Putih 150g', 195, 4)" class="ios-press liquid-glass p-2.5 rounded-2xl text-left">
+            <p class="text-[12px] font-semibold text-white truncate">🍚 Nasi Putih 150g</p>
+            <p class="text-[11px] text-slate-300/80 tabular-nums">195 kcal • 4g Pro</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Manual Meal Form -->
+      <div class="flex items-center justify-between">
+        <h3 class="text-[14px] font-semibold text-slate-100">Log Makan Hari Ini</h3>
+        <button onclick="toggleForm('mealForm')" class="ios-press px-3 py-1.5 rounded-full text-[12px] font-semibold bg-sky-500/20 text-sky-200 border border-sky-400/35">+ Catat Manual</button>
+      </div>
+
+      <form id="mealForm" onsubmit="addMeal(event)" class="hidden liquid-glass rounded-2xl p-3 space-y-2.5">
+        <input type="text" id="mealNameInput" placeholder="Nama makanan/minuman" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/45 border border-white/15 text-white placeholder-slate-400" />
+        <div class="grid grid-cols-2 gap-2">
+          <input type="number" id="mealCalInput" placeholder="Kalori (kcal)" inputmode="decimal" required class="w-full px-3.5 py-2 rounded-xl bg-slate-950/45 border border-white/15 text-white placeholder-slate-400 tabular-nums" />
+          <input type="number" id="mealProInput" placeholder="Protein (gram)" inputmode="decimal" required class="w-full px-3.5 py-2 rounded-xl bg-slate-950/45 border border-white/15 text-white placeholder-slate-400 tabular-nums" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="toggleForm('mealForm')" class="px-3 py-1.5 rounded-xl text-[12px] text-slate-300">Batal</button>
+          <button type="submit" class="ios-press px-4 py-1.5 rounded-xl text-[12px] font-semibold bg-sky-400 text-slate-950">Tambah</button>
+        </div>
+      </form>
+
+      <div id="mealList" class="space-y-2"></div>
+    </section>
+
+    <!-- ==================== TAB 4: KARIR & LAMAR KERJA ==================== -->
+    <section id="tab-karir" class="tab-section hidden space-y-4">
+      <div class="liquid-glass rounded-3xl p-4 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span class="text-[11px] font-semibold tracking-wider uppercase text-indigo-300">💼 Daily Job Hunt</span>
+          <h2 class="text-[17px] font-bold text-white mt-1 leading-snug">Progres Lamar Kerja &amp; Portfolio</h2>
+          <p id="karirSummaryText" class="text-[12px] text-slate-300/80 mt-1 tabular-nums">0 lamaran tercatat hari ini</p>
+        </div>
+        <div class="px-3.5 py-2 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 text-center shrink-0">
+          <p id="totalJobsAllTime" class="text-[18px] font-bold text-indigo-200 tabular-nums">0</p>
+          <p class="text-[10px] text-slate-300">Total Kirim</p>
+        </div>
+      </div>
+
+      <!-- Daily Career Checklist -->
+      <div class="space-y-2">
+        <h3 class="text-[14px] font-semibold text-slate-100">Target Harian Karir</h3>
+        <div id="karirChecklist" class="space-y-2"></div>
+      </div>
+
+      <!-- Applied Companies Tracker -->
+      <div class="flex items-center justify-between pt-1">
+        <h3 class="text-[14px] font-semibold text-slate-100">Daftar Perusahaan Dilamar</h3>
+        <button onclick="toggleForm('jobForm')" class="ios-press px-3 py-1.5 rounded-full text-[12px] font-semibold bg-indigo-500/20 text-indigo-200 border border-indigo-400/35">+ Lamar Baru</button>
+      </div>
+
+      <form id="jobForm" onsubmit="addJob(event)" class="hidden liquid-glass rounded-2xl p-3 space-y-2.5">
+        <input type="text" id="jobCompanyInput" placeholder="Nama Perusahaan / Studio" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/45 border border-white/15 text-white placeholder-slate-400" />
+        <input type="text" id="jobRoleInput" placeholder="Posisi (misal: Graphic Designer / 3D Artist)" required class="w-full px-3.5 py-2 rounded-xl bg-slate-950/45 border border-white/15 text-white placeholder-slate-400" />
+        <select id="jobStatusInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/75 border border-white/15 text-white">
+          <option value="Terkirim">Status: Terkirim</option>
+          <option value="Follow-up">Status: Follow-up</option>
+          <option value="Interview">Status: Interview</option>
+          <option value="Offer">Status: Offer</option>
+        </select>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="toggleForm('jobForm')" class="px-3 py-1.5 rounded-xl text-[12px] text-slate-300">Batal</button>
+          <button type="submit" class="ios-press px-4 py-1.5 rounded-xl text-[12px] font-semibold bg-indigo-400 text-slate-950">Simpan</button>
+        </div>
+      </form>
+
+      <div id="jobList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== TAB 5: KALENDER & BACKUP DATA ==================== -->
+    <section id="tab-kalender" class="tab-section hidden space-y-4">
+      <!-- Monthly Dotted Calendar -->
+      <div class="liquid-glass rounded-3xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <button onclick="changeMonth(-1)" class="ios-press w-8 h-8 rounded-full liquid-glass-chip flex items-center justify-center text-slate-200">‹</button>
+          <h2 id="calendarMonthTitle" class="text-[15px] font-bold text-white">Desember 2026</h2>
+          <button onclick="changeMonth(1)" class="ios-press w-8 h-8 rounded-full liquid-glass-chip flex items-center justify-center text-slate-200">›</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 text-[11px] text-slate-300/80 mb-3">
+          <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></i> Ibadah</span>
+          <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-amber-400 inline-block"></i> Gym</span>
+          <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-sky-400 inline-block"></i> Nutrisi</span>
+          <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-indigo-400 inline-block"></i> Karir</span>
+        </div>
+
+        <div class="grid grid-cols-7 text-center text-[11px] font-medium text-slate-400 mb-1.5">
+          <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+        </div>
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <!-- 7-Day Consistency Chart -->
+      <div class="liquid-glass rounded-3xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-[14px] font-semibold text-white">Konsistensi 7 Hari Terakhir</h3>
+          <span id="weeklyAvgBadge" class="text-[12px] font-semibold text-emerald-300 tabular-nums">0% rata-rata</span>
+        </div>
+        <div id="weeklyChart" class="grid grid-cols-7 gap-2 items-end h-28 pt-4"></div>
+      </div>
+
+      <!-- Backup & Restore Data -->
+      <div class="liquid-glass rounded-3xl p-4 space-y-3">
+        <div>
+          <h3 class="text-[14px] font-semibold text-white">Cadangan Data (iCloud / Files)</h3>
+          <p class="text-[12px] text-slate-300/80 mt-0.5">Simpan salinan data ke aplikasi Files / iCloud Drive agar riwayat &amp; foto gym tidak pernah hilang.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="exportBackupJSON()" class="ios-press py-2.5 px-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-[12px] font-semibold">
+            ⬇️ Download Backup
+          </button>
+          <label class="ios-press py-2.5 px-3 rounded-2xl bg-sky-500/20 border border-sky-400/35 text-sky-200 text-[12px] font-semibold text-center cursor-pointer">
+            ⬆️ Restore (.json)
+            <input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    </div><!-- /#tab-stage -->
+
+  </div>
+
+  <!-- Floating Liquid Glass Bottom Navigation Bar -->
+  <nav class="fixed left-0 right-0 z-40 px-3 safe-bottom-nav pointer-events-none">
+    <div id="habit-dock-bar" class="max-w-[410px] mx-auto liquid-glass-pill rounded-[30px] p-1.5 grid grid-cols-5 gap-1 pointer-events-auto">
+      <div id="dock-liquid-slider" class="dock-liquid-slider" aria-hidden="true"></div>
+
+      <button onclick="switchTab('ibadah')" id="nav-ibadah" data-tab="ibadah" class="ios-press nav-btn is-active flex flex-col items-center justify-center py-2 rounded-[22px]">
+        <span class="text-[15px] leading-none">🌙</span>
+        <span class="text-[10px] mt-1">Ibadah</span>
+      </button>
+      <button onclick="switchTab('gym')" id="nav-gym" data-tab="gym" class="ios-press nav-btn flex flex-col items-center justify-center py-2 rounded-[22px]">
+        <span class="text-[15px] leading-none">🏋️</span>
+        <span class="text-[10px] mt-1">Gym</span>
+      </button>
+      <button onclick="switchTab('nutrisi')" id="nav-nutrisi" data-tab="nutrisi" class="ios-press nav-btn flex flex-col items-center justify-center py-2 rounded-[22px]">
+        <span class="text-[15px] leading-none">🥗</span>
+        <span class="text-[10px] mt-1">Nutrisi</span>
+      </button>
+      <button onclick="switchTab('karir')" id="nav-karir" data-tab="karir" class="ios-press nav-btn flex flex-col items-center justify-center py-2 rounded-[22px]">
+        <span class="text-[15px] leading-none">💼</span>
+        <span class="text-[10px] mt-1">Karir</span>
+      </button>
+      <button onclick="switchTab('kalender')" id="nav-kalender" data-tab="kalender" class="ios-press nav-btn flex flex-col items-center justify-center py-2 rounded-[22px]">
+        <span class="text-[15px] leading-none">📅</span>
+        <span class="text-[10px] mt-1">Kalender</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Photo Lightbox Modal -->
+  <div id="photoModal" onclick="closePhotoModal()" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-xl hidden items-center justify-center p-4">
+    <div class="max-w-sm w-full space-y-3 liquid-glass-modal rounded-[28px] p-3" onclick="event.stopPropagation()">
+      <img id="modalImg" src="" alt="Progress Gym" class="w-full rounded-2xl border border-white/15 shadow-2xl" />
+      <div class="flex items-center justify-between text-white px-1 pb-1">
+        <span id="modalCaption" class="text-[13px] text-slate-200 truncate pr-2"></span>
+        <button onclick="closePhotoModal()" class="ios-press px-4 py-1.5 rounded-full liquid-glass-chip text-[12px] font-semibold shrink-0">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
